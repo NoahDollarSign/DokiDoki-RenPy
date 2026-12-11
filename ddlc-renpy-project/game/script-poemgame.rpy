@@ -17,12 +17,11 @@ init python:
     with renpy.file('poemwords.txt', encoding="UTF-8") as wordfile:
         for line in wordfile:
             line = line.strip()
-
+    
             if line == '' or line[0] == '#':
                 continue
-
+    
             x = line.split(',')
-
             full_wordlist.append(PoemWord(x[0], float(x[1]), float(x[2]), float(x[3])))
 
     seen_eyes_this_chapter = False
