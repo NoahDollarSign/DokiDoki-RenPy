@@ -31,22 +31,6 @@ jobs:
           cli-version: 8.5.3
           web: true
 
-      - name: Fix poem script bytes compatibility
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-
-          root = Path("source/ddlc-renpy-project")
-
-          for path in root.rglob("script-poemgame.rpy"):
-              data = path.read_text(encoding="utf-8")
-              data = data.replace(
-                  "line = line.strip()",
-                  "line = line.decode('utf-8').strip()"
-              )
-              path.write_text(data, encoding="utf-8")
-          PY
-
       - name: Verify project
         run: |
           test -d source/ddlc-renpy-project/game
