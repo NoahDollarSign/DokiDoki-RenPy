@@ -1,0 +1,65 @@
+
+name: Build DDLC WebAssembly
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout workflow repository
+        uses: actions/checkout@v4
+
+      - name: Download decompiled DDLC
+        uses: actions/checkout@v4
+        with:
+          repository: SecondThundeR/DokiDoki-RenPy
+          ref: your-reality
+          path: source
+
+      - name: Setup Ren'Py Web
+        uses: remarkablegames/setup-renpy@v2
+        with:
+          cli-version: 8.5.3
+          web: true
+
+      - name: Fix poem script bytes compatibility
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("source/ddlc-renpy-project")
+
+          for path in root.rglob("script-poemgame.rpy"):
+              data = path.read_text(encoding="utf-8")
+              data = data.replace(
+                  "line = line.strip()",
+                  "line = line.decode('utf-8').strip()"
+              )
+              path.write_text(data, encoding="utf-8")
+          PY
+
+      - name: Verify project
+        run: |
+          test -d source/ddlc-renpy-project/game
+          find source/ddlc-renpy-project/game -maxdepth 1 -type f | head -50
+
+      - name: Build WebAssembly
+        run: |
+          renpy-launcher web_build source/ddlc-renpy-project --destination web
+
+      - name: Upload WebAssembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: ddlc-webassembly
+          path: web/
+          if-no-files-found: error
+          retention-days: 7
